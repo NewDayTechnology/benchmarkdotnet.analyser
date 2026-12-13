@@ -8,7 +8,7 @@ $ErrorActionPreference = "Stop"
 & dotnet tool restore
 
 if($Target -eq "") {
-    & dotnet run --project build.fsproj -- -t "BuildTestAndPackage"
+    & dotnet cake build.cake --target "BuildTestAndPackage"
 } else {
-    & dotnet run --project build.fsproj -- -t $Target
+    & dotnet cake build.cake --target $Target
 }
