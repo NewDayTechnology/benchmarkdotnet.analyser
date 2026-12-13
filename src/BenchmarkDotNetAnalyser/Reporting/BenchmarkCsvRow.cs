@@ -1,16 +1,20 @@
 ﻿using System;
 using System.Diagnostics.CodeAnalysis;
+using CsvHelper;
 
 namespace BenchmarkDotNetAnalyser.Reporting
 {
     [ExcludeFromCodeCoverage]
-    public record BenchmarkCsvRow
+    [CsvRecord]
+    public partial record BenchmarkCsvRow
     {
         public string FullName { get; init; }
         public string Namespace { get; init; }
         public string Type { get; init; }
         public string Method { get; init; }
         public string Parameters { get; init; }
+        // Invariant general format, as written by earlier CsvHelper versions; CsvHelper 34 defaults to ISO 8601.
+        [CsvFormat("G")]
         public DateTime Creation { get; init; }
         public string BuildNumber { get; init; }
         public string CommitSha { get; init; }
