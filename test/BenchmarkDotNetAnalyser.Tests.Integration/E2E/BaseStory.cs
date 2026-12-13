@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -224,14 +223,11 @@ namespace BenchmarkDotNetAnalyser.Tests.Integration.E2E
                     throw new Exception($"File {file} does not exist.");
                 }
 
-                using (var stream = File.OpenText(file))
+                using (var csvReader = CsvHelper.CsvReader.FromFile(file))
                 {
-                    using (var csvReader = new CsvHelper.CsvReader(stream, CultureInfo.InvariantCulture))
-                    {
-                        var recs = csvReader.GetRecords<object>().ToList();
+                    var recs = csvReader.GetRecords<BenchmarkCsvRow>().ToList();
 
-                        recs.Count.ShouldBeGreaterThan(0);
-                    }
+                    recs.Count.ShouldBeGreaterThan(0);
                 }
             }
         }

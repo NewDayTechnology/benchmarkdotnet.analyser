@@ -1,26 +1,23 @@
 ﻿using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
 using System.IO;
-using System.Text;
 using CsvHelper;
-using CsvHelper.Configuration;
 
 namespace BenchmarkDotNetAnalyser.IO
 {
     [ExcludeFromCodeCoverage]
     public class CsvFileWriter : ICsvFileWriter
     {
-        private readonly CsvConfiguration _config;
+        private readonly CsvWriterOptions _options;
 
         public CsvFileWriter()
-            : this(CreateCsvConfig())
+            : this(CreateCsvOptions())
         {
         }
 
-        public CsvFileWriter(CsvConfiguration config)
+        public CsvFileWriter(CsvWriterOptions options)
         {
-            _config = config.ArgNotNull(nameof(config));
+            _options = options.ArgNotNull(nameof(options));
         }
 
         public void Write<T>(IEnumerable<T> rows, string filePath)
@@ -28,27 +25,25 @@ namespace BenchmarkDotNetAnalyser.IO
             rows.ArgNotNull(nameof(rows));
             filePath.ArgNotNull(nameof(filePath));
 
-            var path = Path.GetDirectoryName(filePath).GetOrCreateFullPath();
+            Path.GetDirectoryName(filePath).GetOrCreateFullPath();
 
-            using var writer = new StreamWriter(filePath);
-            using var csvWriter = new CsvWriter(writer, _config);
+            using var csvWriter = CsvWriter.ToFile(filePath, _options);
 
             csvWriter.WriteRecords(rows);
 
             csvWriter.Flush();
         }
 
-        private static CsvConfiguration CreateCsvConfig()
-        {
-            return new CsvConfiguration(CultureInfo.InvariantCulture)
+        // Matches the CsvHelper 27 defaults this tool previously used for CSV injection sanitisation.
+        private static CsvWriterOptions CreateCsvOptions() =>
+            CsvWriterOptions.Default with
             {
-                AllowComments = false,
-                Delimiter = ",",
-                Encoding = Encoding.UTF8,
-                IncludePrivateMembers = false,
-                LeaveOpen = false,
-                SanitizeForInjection = true
+                Separator = ',',
+                HasHeader = true,
+                WriteByteOrderMark = false,
+                Injection = CsvInjection.Escape,
+                InjectionCharacters = "=@+-",
+                InjectionEscape = '\t',
             };
-        }
     }
 }
