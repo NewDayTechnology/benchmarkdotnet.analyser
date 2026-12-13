@@ -9,16 +9,14 @@ updates:
     labels:
       - ":game_die: dependencies"
       - ":robot: bot"
+    commit-message:
+      prefix: "chore(deps)"
+    pull-request-branch-name:
+      template: "chore/dependabot-package-upgrades"
     groups:
        packages:
           patterns:
             - "*"
-    ignore:
-      - dependency-name: "Moq"
-      - dependency-name: "FluentValidation"
-      - dependency-name: "FluentValidation.DependencyInjectionExtensions"      
-      - dependency-name: "FluentAssertions"
-      - dependency-name: "CsvHelper"
   - package-ecosystem: "github-actions"
     directory: "/.github/workflows"
     schedule:
@@ -28,10 +26,11 @@ updates:
     labels:
       - ":game_die: dependencies"
       - ":robot: bot"
+    commit-message:
+      prefix: "chore(deps)"
+    pull-request-branch-name:
+      template: "chore/dependabot-package-upgrades"
     groups:
        packages:
           patterns:
             - "*"  
-    ignore:
-      - dependency-name: "*"
-        update-types: ["version-update:semver-minor", "version-update:semver-patch"]
