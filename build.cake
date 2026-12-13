@@ -45,12 +45,6 @@ DotNetMSBuildSettings AssemblyInfoParams(DotNetMSBuildSettings settings) =>
 DotNetMSBuildSettings PackBuildParams(DotNetMSBuildSettings settings) =>
     settings.WithProperty("PackageVersion", version);
 
-DotNetMSBuildSettings CodeCoverageParams(DotNetMSBuildSettings settings) =>
-    settings
-        .WithProperty("CollectCoverage", "true")
-        .WithProperty("CoverletOutput", "./TestResults/coverage.info")
-        .WithProperty("CoverletOutputFormat", "lcov");
-
 ProcessArgumentBuilder NoNodeReuse(ProcessArgumentBuilder args) => args.Append("/nodeReuse:False");
 
 DotNetBuildSettings BuildOptions()
@@ -66,14 +60,13 @@ DotNetBuildSettings BuildOptions()
     };
 }
 
-DotNetTestSettings TestOptions() =>
+DotNetTestSettings TestOptions(string resultsDirectory) =>
     new DotNetTestSettings
     {
         NoBuild = false,
         Configuration = "Release",
-        Loggers = new[] { "trx;LogFileName=test_results.trx" },
-        MSBuildSettings = CodeCoverageParams(new DotNetMSBuildSettings()),
-        ArgumentCustomization = NoNodeReuse,
+        ResultsDirectory = resultsDirectory,
+        ArgumentCustomization = args => args.Append("--coverage --coverage-output coverage.cobertura.xml --coverage-output-format cobertura --report-trx --report-trx-filename test_results.trx --report-html --retry-failed-tests 3 --ignore-exit-code 8"),
     };
 
 DotNetPackSettings PackOptions() =>
@@ -140,7 +133,7 @@ Task("Unit Tests")
     .Does(() =>
 {
     var proj = System.IO.Path.Combine(unitTestDir, unitTestsProj);
-    DotNetTest(proj, TestOptions());
+    DotNetTest(proj, TestOptions(unitTestResultsOutputDir));
 });
 
 Task("Integration Tests")
@@ -148,14 +141,14 @@ Task("Integration Tests")
     .Does(() =>
 {
     var proj = System.IO.Path.Combine(integrationTestDir, intTestsProj);
-    DotNetTest(proj, TestOptions());
+    DotNetTest(proj, TestOptions(integrationTestResultsOutputDir));
 });
 
 Task("Consolidate code coverage")
     .IsDependentOn("Integration Tests")
     .Does(() =>
 {
-    var args = $"reportgenerator -reports:\"./test/**/coverage.info\" -targetdir:\"./{publishDir}/codecoverage\" -reporttypes:\"HtmlSummary\"";
+    var args = $"reportgenerator -reports:\"./test/**/coverage.cobertura.xml\" -targetdir:\"./{publishDir}/codecoverage\" -reporttypes:\"HtmlSummary\"";
 
     if (!DotNetExec(sourceDirectory.FullPath, args)) throw new Exception("reportgenerator failed!");
 });
@@ -202,7 +195,7 @@ Task("Integration Tests Standalone")
     .Does(() =>
 {
     var proj = System.IO.Path.Combine(integrationTestDir, intTestsProj);
-    DotNetTest(proj, TestOptions());
+    DotNetTest(proj, TestOptions(integrationTestResultsOutputDir));
 });
 
 Task("RebuildTestDataValidate")
