@@ -66,7 +66,7 @@ DotNetTestSettings TestOptions(string resultsDirectory) =>
         NoBuild = false,
         Configuration = "Release",
         ResultsDirectory = resultsDirectory,
-        ArgumentCustomization = args => args.Append("--coverage --coverage-output coverage.cobertura.xml --coverage-output-format cobertura --report-trx --report-trx-filename test_results.trx --report-html --report-gh --report-gh-step-summary-sections test-results --retry-failed-tests 3 --ignore-exit-code 8"),
+        ArgumentCustomization = args => args.Append("--coverage --coverage-output coverage.cobertura.xml --coverage-output-format cobertura --report-trx --report-trx-filename test_results.trx --report-html --report-gh test-results --retry-failed-tests 3 --ignore-exit-code 8"),
     };
 
 DotNetPackSettings PackOptions() =>
