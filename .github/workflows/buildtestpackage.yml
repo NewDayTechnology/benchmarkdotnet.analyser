@@ -30,7 +30,7 @@ jobs:
       run: dotnet tool restore
     
     - name: Build test and package
-      run: dotnet run --project build.fsproj -- -t "BuildTestAndPackage"       
+      run: dotnet cake build.cake --target "BuildTestAndPackage"       
         
     - name: Archive dotnet tool nupkg
       uses: actions/upload-artifact@v7

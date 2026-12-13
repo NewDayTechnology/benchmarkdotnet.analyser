@@ -1,14 +1,10 @@
 param (
     [Parameter(Mandatory=$false)]
-    [string]$Target = ""
+    [string]$Target = "BuildTestAndPackage"
 )
 
 $ErrorActionPreference = "Stop"
 
 & dotnet tool restore
 
-if($Target -eq "") {
-    & dotnet run --project build.fsproj -- -t "BuildTestAndPackage"
-} else {
-    & dotnet run --project build.fsproj -- -t $Target
-}
+& dotnet cake build.cake --target $Target

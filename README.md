@@ -33,7 +33,7 @@ By default, the build script will restore, build, run tests and package:
 .\build.ps1
 ```
 
-If you need to build up to a [certain target](build.fs) just give the target's name:
+If you need to build up to a [certain target](build.cake) just give the target's name:
 
 ```powershell
 .\build.ps1 "Unit Tests"
