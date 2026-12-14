@@ -6,6 +6,7 @@ permissions: # set permissions to principle of least privilege, codeql requires 
   security-events: write
   contents: write
   checks: write
+  id-token: write # required for NuGet trusted publishing (OIDC)
 
 on:
   workflow_dispatch:
@@ -30,8 +31,14 @@ jobs:
     - name: Build test and package
       run: dotnet cake build.cake --target "BuildTestAndPackage"     
 
+    - name: NuGet login (OIDC)
+      uses: NuGet/login@v1
+      id: nuget-login
+      with:
+        user: ${{ secrets.NUGET_USER }}
+
     - name: Push nuget package
-      run: dotnet nuget push "publish/toolpackage/*.nupkg"  --api-key ${{ secrets.NUGET_TOKEN }} --source "nuget.org"
+      run: dotnet nuget push "publish/toolpackage/*.nupkg" --api-key ${{ steps.nuget-login.outputs.NUGET_API_KEY }} --source "https://api.nuget.org/v3/index.json"
 
     - name: Create Github Release
       uses: ncipollo/release-action@v1
